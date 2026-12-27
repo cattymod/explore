@@ -9,6 +9,8 @@ import { messageSchema, requireUser } from '@/lib/community';
 import { getProfilesByUserIds, type Profile } from '@/lib/profiles';
 import RichText from '@/components/RichText';
 import RichTextEditor from '@/components/RichTextEditor';
+import ProfileHoverCard from '@/components/ProfileHoverCard';
+import { DEFAULT_AVATAR } from '@/lib/profiles';
 
 type Comment = { id: string; user_id: string; body: string; created_at: string };
 export default function Comments({ projectId, postId }: { projectId?: string; postId?: string }) {
@@ -46,8 +48,15 @@ export default function Comments({ projectId, postId }: { projectId?: string; po
     <h3 className="font-heading font-bold mb-4">Comments <span className="text-muted-foreground">({rows.length})</span></h3>
     {loading ? <p className="text-sm text-muted-foreground">Loading comments…</p> : rows.length === 0 ? <p className="text-sm text-muted-foreground mb-4">No comments yet.</p> : <div className="space-y-4 mb-4">
       {rows.map(row => <article key={row.id} className="flex gap-3 min-w-0">
+        {profiles[row.user_id]?.username ? (
+          <ProfileHoverCard profile={profiles[row.user_id]}>
+            <Link to={`/users/${profiles[row.user_id].username}`} aria-label={`View @${profiles[row.user_id].username}'s profile`} className="mt-0.5 shrink-0">
+              <img src={profiles[row.user_id].avatar_url || DEFAULT_AVATAR} alt="" className="h-9 w-9 rounded-full border border-border object-cover" />
+            </Link>
+          </ProfileHoverCard>
+        ) : <img src={DEFAULT_AVATAR} alt="" className="mt-0.5 h-9 w-9 shrink-0 rounded-full border border-border object-cover" />}
         <div className="min-w-0 flex-1">
-          {profiles[row.user_id]?.username ? <Link className="text-sm font-bold text-primary" to={`/users/${profiles[row.user_id].username}`}>@{profiles[row.user_id].username}</Link> : <span className="text-sm font-bold">Community member</span>}
+          {profiles[row.user_id]?.username ? <ProfileHoverCard profile={profiles[row.user_id]}><Link className="text-sm font-bold text-primary" to={`/users/${profiles[row.user_id].username}`}>@{profiles[row.user_id].username}</Link></ProfileHoverCard> : <span className="text-sm font-bold">Community member</span>}
           <time className="block text-xs text-muted-foreground" dateTime={row.created_at}>{new Date(row.created_at).toLocaleString()}</time>
           <RichText className="text-sm mt-1">{row.body}</RichText>
         </div>
