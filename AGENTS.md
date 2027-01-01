@@ -9,3 +9,5 @@
 - Scope collection membership reads to visible parent collections and projects, so all listings inherit their access rules.
 - Keep Studio open/embed URL generation centralized in project helpers so saved dimensions apply consistently.
 - Account deletion must derive the target from a verified caller, remove owned storage, and use the auth lifecycle trigger for transactional Community row cleanup; never accept a target user ID.
+- Record project views through the unique server-side counting function using the existing visitor identity; direct counter edits are blocked to keep totals consistent.
+- Admin content tools must use verified authentication and protected user_roles checks, with database policies enforcing each write; never allow account or role mutations through content editing.

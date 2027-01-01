@@ -9,6 +9,8 @@ export interface Profile {
   bio: string | null;
   created_at: string;
   theme?: "light" | "dark";
+  color_enabled?: boolean;
+  platform_color?: string;
 }
 
 export const DEFAULT_AVATAR = "/default-thumbnail.png";
@@ -97,11 +99,14 @@ export async function setUsername(name: string): Promise<void> {
 }
 
 export async function updateMyProfile(patch: {
+  color_enabled?: boolean;
+  platform_color?: string;
   theme?: "light" | "dark";
   display_name?: string;
   bio?: string;
   avatar_url?: string;
 }): Promise<void> {
+  if (patch.platform_color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(patch.platform_color)) throw new Error("Choose a valid color.");
   const { data: u } = await supabase.auth.getUser();
   if (!u.user) throw new Error("Not signed in");
   const { error } = await supabase

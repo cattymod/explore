@@ -14,13 +14,10 @@ import {
 import { getProjects, toggleLike, type Project } from "@/lib/projects";
 import { getProfilesByUserIds } from "@/lib/profiles";
 import { filterAndSortProjects, type ProjectSort } from "@/lib/projectSorting";
-import { supabase } from "@/integrations/supabase/client";
-import { toast } from "sonner";
 
 const Index = () => {
   const [projects, setProjects] = useState<Project[]>([]);
   const [usernames, setUsernames] = useState<Record<string, string | null>>({});
-  const [commentCounts, setCommentCounts] = useState<Record<string, number>>({});
   const [search, setSearch] = useState("");
   const [sort, setSort] = useState<ProjectSort>("trending");
   const [loading, setLoading] = useState(true);
@@ -28,29 +25,6 @@ const Index = () => {
   const loadProjects = useCallback(async () => {
     const data = await getProjects();
     setProjects(data);
-    const counts: Record<string, number> = {};
-    const projectIds = data.map((project) => project.id);
-    for (let offset = 0; offset < projectIds.length; offset += 1000) {
-      let commentOffset = 0;
-      while (true) {
-        const { data: comments, error } = await supabase
-          .from("comments")
-          .select("project_id")
-          .in("project_id", projectIds.slice(offset, offset + 1000))
-          .not("project_id", "is", null)
-          .range(commentOffset, commentOffset + 999);
-        if (error) {
-          toast.error("Couldn't load project comment activity.");
-          break;
-        }
-        (comments || []).forEach(({ project_id }) => {
-          if (project_id) counts[project_id] = (counts[project_id] || 0) + 1;
-        });
-        if (!comments || comments.length < 1000) break;
-        commentOffset += 1000;
-      }
-    }
-    setCommentCounts(counts);
     const ownerIds = data.map((p) => p.owner_id).filter(Boolean) as string[];
     const profileMap = await getProfilesByUserIds(ownerIds);
     const map: Record<string, string | null> = {};
@@ -68,8 +42,8 @@ const Index = () => {
   const regularProjects = useMemo(() => projects.filter((project) => project.category !== "jr"), [projects]);
 
   const filtered = useMemo(
-    () => filterAndSortProjects(regularProjects, search, sort, commentCounts),
-    [regularProjects, search, sort, commentCounts],
+    () => filterAndSortProjects(regularProjects, search, sort),
+    [regularProjects, search, sort],
   );
 
   const handleToggleLike = useCallback(async (id: string) => {
@@ -82,6 +56,7 @@ const Index = () => {
       <Header />
       <main className="container max-w-5xl mx-auto px-4 py-6">
         <CommunityNav />
+        <p className="text-center text-xs text-muted-foreground mb-3">Trending ranks projects by views + loves.</p>
         <div className="mb-8 flex max-w-xl mx-auto gap-2">
           <div className="relative min-w-0 flex-1">
             <Search size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />

@@ -90,6 +90,7 @@ const ProfilePage = () => {
           extensions: x.extensions ?? "",
           thumbnail_url: x.thumbnail_url,
           likes: x.likes,
+          views: x.views ?? 0,
           likedByUser: false,
           created_at: x.created_at,
           sb3_url: x.sb3_url ?? "",

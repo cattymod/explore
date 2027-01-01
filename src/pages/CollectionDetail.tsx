@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Plus, Trash2, Settings, ArrowLeft, X, Globe, Lock, ExternalLink } from "lucide-react";
 import Header from "@/components/Header";
 import { useAuth } from "@/hooks/useAuth";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
 import {
   Collection,
   addProjectsToCollection,
@@ -21,6 +22,7 @@ const CollectionDetail = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { user } = useAuth();
+  const isAdmin = useIsAdmin();
   const [collection, setCollection] = useState<Collection | null>(null);
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,7 +56,7 @@ const CollectionDetail = () => {
     load();
   }, [id]);
 
-  const isOwner = !!user && !!collection && user.id === collection.owner_id;
+  const isOwner = !!user && !!collection && (user.id === collection.owner_id || isAdmin);
   const canAdd =
     !!user && !!collection && (isOwner || collection.who_can_add === "everyone");
 

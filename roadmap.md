@@ -37,3 +37,11 @@
 - [ ] Add profile settings with saved appearance, username, display name, bio and avatar.
 - [ ] Add confirmed Community-only account deletion and farewell screen.
 - [ ] Verify sizing, settings, permissions and confirmation flows.
+
+# Views, personal colors, and admin settings
+- [ ] Count unique project views securely and display totals.
+- [ ] Rank Trending by views plus loves.
+- [ ] Save optional personal platform color, off by default.
+- [ ] Add secure Admin tab; management scope awaits user clarification.
+- [ ] Verify view deduplication, trending, color settings, and admin access.
+- [ ] Admin scope confirmed: manage projects, collections, posts, comments, and chat; no account or role management.

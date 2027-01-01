@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { beforeEach, expect, it, vi } from "vitest";
 const { invoke } = vi.hoisted(() => ({ invoke: vi.fn() }));
 vi.mock("@/hooks/useAuth", () => ({ useAuth: () => ({ user: { id: "test-user" }, loading: false }) }));
+vi.mock("@/hooks/useIsAdmin", () => ({ useIsAdmin: () => false }));
 vi.mock("@/components/Header", () => ({ default: () => null }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke } } }));
 vi.mock("@/lib/profiles", () => ({ DEFAULT_AVATAR: "/default-thumbnail.png", getMyProfile: async () => ({ id: "test-profile", username: "TestUser", theme: "light" }), validateUsername: () => null }));
@@ -29,4 +30,11 @@ it("cancelling keeps the account and never invokes deletion", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Keep my account" }));
   await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   expect(invoke).not.toHaveBeenCalled();
+});
+
+it("keeps colorization disabled by default and hides Admin for non-admins", async () => {
+  openSettings();
+  expect(await screen.findByRole("checkbox", { name: "Colorize the platform" })).not.toBeChecked();
+  expect(screen.getByLabelText("Platform color")).toBeDisabled();
+  expect(screen.queryByRole("tab", { name: "Admin" })).not.toBeInTheDocument();
 });

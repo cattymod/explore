@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, Flag } from "lucide-react";
+import { Heart, Flag, Eye } from "lucide-react";
 import { type Project } from "@/lib/projects";
 import { toast } from "sonner";
 import RichText from "@/components/RichText";
@@ -69,6 +69,7 @@ const ProjectCard = ({ project, onToggleLike, onChanged, ownerUsername }: Props)
             </div>
           )}
           <div className="flex items-center gap-2 ml-auto">
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" aria-label={`${project.views ?? 0} views`}><Eye size={14} />{project.views ?? 0}</span>
             <button
               onClick={handleLike}
               disabled={liking}

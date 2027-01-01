@@ -1,0 +1,11 @@
+ALTER POLICY "Owners can update their collections" ON public.collections USING (owner_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin'))) WITH CHECK (owner_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Owners can delete their collections" ON public.collections USING (owner_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Edit own posts" ON public.community_posts USING (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin'))) WITH CHECK (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Delete own posts" ON public.community_posts USING (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Edit own comments" ON public.comments USING (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin'))) WITH CHECK (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Delete own comments" ON public.comments USING (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Delete own messages" ON public.chat_messages USING (user_id=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')));
+GRANT UPDATE ON public.chat_messages TO authenticated;
+CREATE POLICY "Admins edit chat messages" ON public.chat_messages FOR UPDATE TO authenticated USING ((select public.has_role((select auth.uid()),'admin'))) WITH CHECK ((select public.has_role((select auth.uid()),'admin')));
+ALTER POLICY "Add projects per collection rules" ON public.collection_projects WITH CHECK (added_by=(select auth.uid()) AND ((select public.has_role((select auth.uid()),'admin')) OR EXISTS (SELECT 1 FROM public.collections c WHERE c.id=collection_id AND (c.owner_id=(select auth.uid()) OR c.who_can_add='everyone'))));
+ALTER POLICY "Remove projects (owner or adder)" ON public.collection_projects USING (added_by=(select auth.uid()) OR (select public.has_role((select auth.uid()),'admin')) OR EXISTS(SELECT 1 FROM public.collections c WHERE c.id=collection_id AND c.owner_id=(select auth.uid())));

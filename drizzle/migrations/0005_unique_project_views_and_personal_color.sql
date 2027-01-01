@@ -1,0 +1,11 @@
+ALTER TABLE public.projects ADD COLUMN views integer NOT NULL DEFAULT 0;
+ALTER TABLE public.profiles ADD COLUMN color_enabled boolean NOT NULL DEFAULT false, ADD COLUMN platform_color text NOT NULL DEFAULT '#55b4ec';
+ALTER TABLE public.profiles ADD CONSTRAINT profiles_platform_color_format CHECK (platform_color ~ '^#[0-9a-fA-F]{6}$');
+CREATE TABLE public.project_views (project_id uuid NOT NULL REFERENCES public.projects(id) ON DELETE CASCADE, visitor_id uuid NOT NULL, created_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(project_id, visitor_id));
+GRANT ALL ON public.project_views TO service_role;
+ALTER TABLE public.project_views ENABLE ROW LEVEL SECURITY;
+CREATE FUNCTION public.protect_project_views_total() RETURNS trigger LANGUAGE plpgsql SET search_path=public AS $$ BEGIN IF current_user IN ('anon','authenticated') THEN IF TG_OP = 'INSERT' THEN NEW.views := 0; ELSIF NEW.views IS DISTINCT FROM OLD.views THEN RAISE EXCEPTION 'View totals are managed automatically'; END IF; END IF; RETURN NEW; END $$;
+CREATE TRIGGER protect_project_views_total BEFORE INSERT OR UPDATE ON public.projects FOR EACH ROW EXECUTE FUNCTION public.protect_project_views_total();
+CREATE FUNCTION public.record_project_view(p_project_id uuid, p_visitor_id uuid) RETURNS integer LANGUAGE plpgsql SECURITY DEFINER SET search_path=public AS $$ DECLARE inserted_count integer; total integer; BEGIN IF p_visitor_id IS NULL THEN RAISE EXCEPTION 'Visitor ID required'; END IF; IF NOT EXISTS (SELECT 1 FROM public.projects WHERE id=p_project_id) THEN RAISE EXCEPTION 'Project not found'; END IF; INSERT INTO public.project_views(project_id,visitor_id) VALUES(p_project_id,p_visitor_id) ON CONFLICT DO NOTHING; GET DIAGNOSTICS inserted_count = ROW_COUNT; IF inserted_count=1 THEN UPDATE public.projects SET views=views+1 WHERE id=p_project_id RETURNING views INTO total; ELSE SELECT views INTO total FROM public.projects WHERE id=p_project_id; END IF; RETURN total; END $$;
+REVOKE ALL ON FUNCTION public.record_project_view(uuid,uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.record_project_view(uuid,uuid) TO anon,authenticated,service_role;

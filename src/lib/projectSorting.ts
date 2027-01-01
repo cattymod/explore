@@ -6,8 +6,6 @@ export function filterAndSortProjects(
   projects: Project[],
   search: string,
   sort: ProjectSort,
-  commentCounts: Record<string, number>,
-  now = Date.now(),
 ): Project[] {
   const query = search.trim().toLowerCase();
   const filtered = projects.filter((project) => {
@@ -22,14 +20,7 @@ export function filterAndSortProjects(
     if (sort === "oldest") return -newestFirst;
     if (sort === "loved") return b.likes - a.likes || newestFirst;
 
-    const score = (project: Project) => {
-      const daysOld = Math.max(0, (now - Date.parse(project.created_at)) / 86_400_000);
-      const engagement = project.likes + (commentCounts[project.id] ?? 0) * 2;
-      const details =
-        (project.description.trim() ? 1 : 0) +
-        Math.min(project.extensions.split(",").filter((extension) => extension.trim()).length, 3) * 0.5;
-      return (engagement + details) / (1 + daysOld / 14);
-    };
+    const score = (project: Project) => (project.views ?? 0) + project.likes;
     return score(b) - score(a) || newestFirst;
   });
 }

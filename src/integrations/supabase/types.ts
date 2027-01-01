@@ -213,9 +213,11 @@ export type Database = {
         Row: {
           avatar_url: string | null
           bio: string | null
+          color_enabled: boolean
           created_at: string
           display_name: string | null
           id: string
+          platform_color: string
           theme: string
           user_id: string
           username: string | null
@@ -224,9 +226,11 @@ export type Database = {
         Insert: {
           avatar_url?: string | null
           bio?: string | null
+          color_enabled?: boolean
           created_at?: string
           display_name?: string | null
           id?: string
+          platform_color?: string
           theme?: string
           user_id: string
           username?: string | null
@@ -234,9 +238,11 @@ export type Database = {
         Update: {
           avatar_url?: string | null
           bio?: string | null
+          color_enabled?: boolean
           created_at?: string
           display_name?: string | null
           id?: string
+          platform_color?: string
           theme?: string
           user_id?: string
           username?: string | null
@@ -273,6 +279,33 @@ export type Database = {
           },
         ]
       }
+      project_views: {
+        Row: {
+          created_at: string
+          project_id: string
+          visitor_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          project_id: string
+          visitor_id: string
+        }
+        Update: {
+          created_at?: string
+          project_id?: string
+          visitor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_views_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           category: string
@@ -288,6 +321,7 @@ export type Database = {
           sb3_url: string
           thumbnail_url: string
           user_id: string | null
+          views: number
           width: number
         }
         ComputedFields: never
@@ -305,6 +339,7 @@ export type Database = {
           sb3_url?: string
           thumbnail_url?: string
           user_id?: string | null
+          views?: number
           width?: number
         }
         Update: {
@@ -321,6 +356,7 @@ export type Database = {
           sb3_url?: string
           thumbnail_url?: string
           user_id?: string | null
+          views?: number
           width?: number
         }
         Relationships: []
@@ -390,6 +426,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      record_project_view: {
+        Args: { p_project_id: string; p_visitor_id: string }
+        Returns: number
       }
       toggle_project_like: {
         Args: { p_project_id: string; p_visitor_id: string }

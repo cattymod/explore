@@ -80,3 +80,15 @@ it("stores dark appearance on the signed-in user's profile", async () => {
   expect(update).toHaveBeenCalledWith({ theme: "dark" });
   expect(eq).toHaveBeenCalledWith("user_id", "my-user");
 });
+
+it("saves personal color preferences only for the signed-in user", async () => {
+  const { update, eq } = setupProfileSave();
+  await updateMyProfile({ color_enabled: true, platform_color: "#a34fe3" });
+  expect(update).toHaveBeenCalledWith({ color_enabled: true, platform_color: "#a34fe3" });
+  expect(eq).toHaveBeenCalledWith("user_id", "my-user");
+});
+
+it("rejects invalid personal colors before saving", async () => {
+  await expect(updateMyProfile({ platform_color: "red; background: bad" })).rejects.toThrow("valid color");
+  expect(from).not.toHaveBeenCalled();
+});

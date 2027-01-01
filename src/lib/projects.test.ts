@@ -5,7 +5,7 @@ const { rpc, from, storageFrom, upload, getPublicUrl, getUser, validateArchive }
 }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, from, auth: { getUser }, storage: { from: storageFrom } } }));
 vi.mock("@/lib/projectArchive", () => ({ validateProjectArchive: validateArchive }));
-import { addProject, getStudioUrl, getProjectEmbedUrl, getJrProjectEmbedUrl, toggleLike, updateProject } from "./projects";
+import { addProject, getStudioUrl, getProjectEmbedUrl, getJrProjectEmbedUrl, toggleLike, updateProject, recordProjectView } from "./projects";
 
 const testStorage = new Map<string, string>();
 const localStorageMock = {
@@ -40,7 +40,7 @@ it("publishes a signed-out project without an owner", async () => {
     owner_id: null,
     sb3_filename: "Guest Project.cmp",
     width: 640,
-    height: 360,
+    height: 480,
   }));
 });
 
@@ -63,6 +63,19 @@ it("loves and deloves through the secure toggle using the same visitor identity"
 it("surfaces failed heart saves rather than silently treating them as successful", async () => {
   rpc.mockResolvedValue({ data: null, error: new Error("Save failed") });
   await expect(toggleLike("project-id")).rejects.toThrow("Save failed");
+});
+
+it("records repeat project visits with the same stable identity and the server's unique total", async () => {
+  rpc.mockResolvedValue({ data: 1, error: null });
+  expect(await recordProjectView("project-id")).toBe(1);
+  expect(await recordProjectView("project-id")).toBe(1);
+  expect(rpc).toHaveBeenNthCalledWith(1, "record_project_view", { p_project_id: "project-id", p_visitor_id: localStorage.getItem("cattymod_visitor_id") });
+  expect(rpc.mock.calls[1]).toEqual(rpc.mock.calls[0]);
+});
+
+it("surfaces view counting failures", async () => {
+  rpc.mockResolvedValue({ data: null, error: new Error("View failed") });
+  await expect(recordProjectView("project-id")).rejects.toThrow("View failed");
 });
 
 it("includes the project title before the project URL when opening Studio", () => {

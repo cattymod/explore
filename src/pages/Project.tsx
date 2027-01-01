@@ -4,6 +4,7 @@ import {
   Download,
   ExternalLink,
   Heart,
+  Eye,
   Pencil,
 } from "lucide-react";
 import Comments from "@/components/Comments";
@@ -24,6 +25,7 @@ import {
   getJrProjectEmbedUrl,
   getStudioUrl,
   toggleLike,
+  recordProjectView,
   type Project as ProjectType,
 } from "@/lib/projects";
 import { toast } from "sonner";
@@ -86,6 +88,15 @@ const Project = () => {
     setOwnerProfile(null);
 
     loadProject()
+      .then(async (loaded) => {
+        if (!loaded || !active) return;
+        try {
+          const views = await recordProjectView(loaded.id);
+          if (active) setProject(current => current?.id === loaded.id ? { ...current, views } : current);
+        } catch {
+          if (active) toast.error("Couldn't save this view. Please try again.");
+        }
+      })
       .catch((error) => {
         if (active) {
           toast.error(
@@ -255,6 +266,7 @@ const Project = () => {
           {/* Project information */}
           <aside className="bg-card border border-border rounded-xl p-5 min-w-0">
             <div className="flex flex-wrap items-center gap-2 mb-5">
+              <span className="flex items-center gap-1.5 text-sm text-muted-foreground" aria-label={`${project.views ?? 0} views`}><Eye size={17} />{project.views ?? 0} views</span>
               <button
                 onClick={handleLike}
                 className="flex items-center gap-1.5 px-2.5 py-2 rounded-md text-sm text-muted-foreground hover:text-heart"

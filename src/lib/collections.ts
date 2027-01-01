@@ -46,6 +46,7 @@ export async function getCollectionProjects(collectionId: string): Promise<Proje
       extensions: p.extensions || "",
       thumbnail_url: p.thumbnail_url,
       likes: p.likes,
+      views: p.views ?? 0,
       likedByUser: false,
       created_at: p.created_at,
       sb3_url: p.sb3_url || "",

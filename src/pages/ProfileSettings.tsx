@@ -9,6 +9,24 @@ import { supabase } from "@/integrations/supabase/client";
 import { DEFAULT_AVATAR, getMyProfile, updateMyProfile, setUsername, validateUsername, uploadAvatar, type Profile } from "@/lib/profiles";
 import { toast } from "sonner";
 import RichTextEditor from "@/components/RichTextEditor";
+import { useIsAdmin } from "@/hooks/useIsAdmin";
+import AdminSettings from "@/components/AdminSettings";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+function PersonalColorSettings({ profile }: { profile: Profile }) {
+  const client = useQueryClient();
+  const [color, setColor] = useState(profile.platform_color ?? "#55b4ec");
+  const save = useMutation({
+    mutationFn: (enabled: boolean) => updateMyProfile({ color_enabled: enabled, platform_color: color }),
+    onSuccess: () => { client.invalidateQueries({ queryKey: ["my-settings"] }); toast.success("Personal color saved"); },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  return <div className="mt-5 border-t border-border pt-4 space-y-3">
+    <label className="flex items-center gap-2 font-semibold text-sm"><input type="checkbox" checked={profile.color_enabled ?? false} disabled={save.isPending} onChange={e => save.mutate(e.target.checked)} />Colorize the platform</label>
+    <p className="text-xs text-muted-foreground">Off by default. Your color changes only your own Community appearance, in light or dark mode.</p>
+    <div className="flex items-center gap-3 flex-wrap"><label className="flex items-center gap-2 text-sm">Platform color<input type="color" value={color} disabled={!profile.color_enabled || save.isPending} onChange={e => setColor(e.target.value)} className="h-10 w-14 rounded border border-input bg-background" /></label><Button variant="outline" disabled={!profile.color_enabled || save.isPending} onClick={() => save.mutate(true)}>Save color</Button></div>
+  </div>;
+}
 
 function SettingsForm({ profile }: { profile: Profile }) {
   const queryClient = useQueryClient();
@@ -63,6 +81,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
       <h2 className="font-bold text-lg mb-3">Appearance</h2>
       <div className="flex gap-3">{(["light", "dark"] as const).map(theme => <Button key={theme} variant={profile.theme === theme ? "default" : "outline"} aria-pressed={profile.theme === theme} disabled={appearance.isPending} onClick={() => appearance.mutate(theme)}>{theme === "light" ? "Light mode" : "Dark mode"}</Button>)}</div>
       <p className="text-sm text-muted-foreground mt-3">Your choice follows your Community account.</p>
+      <PersonalColorSettings profile={profile} />
     </section>
     <form onSubmit={e => { e.preventDefault(); save.mutate(); }} className="rounded-xl border border-border bg-card p-5 space-y-4">
       <h2 className="font-bold text-lg">Your profile</h2>
@@ -90,6 +109,7 @@ function SettingsForm({ profile }: { profile: Profile }) {
 
 export default function ProfileSettings() {
   const { user, loading } = useAuth();
+  const isAdmin = useIsAdmin();
   const profile = useQuery({ queryKey: ["my-settings", user?.id], queryFn: getMyProfile, enabled: !!user });
-  return <div className="min-h-screen bg-background"><Header /><main className="max-w-2xl mx-auto px-4 py-8">{loading ? <p>Loading settings…</p> : !user ? <div><h1 className="text-2xl font-bold">Profile Settings</h1><p className="my-4">Sign in to change your profile settings.</p><Link to="/auth" className="text-primary">Sign In</Link></div> : profile.isPending ? <p>Loading settings…</p> : profile.isError || !profile.data ? <p role="alert">Couldn't load your settings. Please refresh and try again.</p> : <SettingsForm profile={profile.data} />}</main></div>;
+  return <div className="min-h-screen bg-background"><Header /><main className="max-w-2xl mx-auto px-4 py-8">{loading ? <p>Loading settings…</p> : !user ? <div><h1 className="text-2xl font-bold">Profile Settings</h1><p className="my-4">Sign in to change your profile settings.</p><Link to="/auth" className="text-primary">Sign In</Link></div> : profile.isPending ? <p>Loading settings…</p> : profile.isError || !profile.data ? <p role="alert">Couldn't load your settings. Please refresh and try again.</p> : <Tabs defaultValue="profile"><TabsList className="mb-5"><TabsTrigger value="profile">Profile</TabsTrigger>{isAdmin && <TabsTrigger value="admin">Admin</TabsTrigger>}</TabsList><TabsContent value="profile"><SettingsForm profile={profile.data} /></TabsContent>{isAdmin && <TabsContent value="admin"><AdminSettings /></TabsContent>}</Tabs>}</main></div>;
 }

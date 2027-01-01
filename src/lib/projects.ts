@@ -10,6 +10,7 @@ export interface Project {
   extensions: string;
   thumbnail_url: string;
   likes: number;
+  views?: number;
   likedByUser: boolean;
   created_at: string;
   sb3_url: string;
@@ -30,6 +31,7 @@ function mapProject(project: ProjectRow, likedByUser = false): Project {
     extensions: project.extensions || "",
     thumbnail_url: project.thumbnail_url,
     likes: project.likes,
+    views: project.views ?? 0,
     likedByUser,
     created_at: project.created_at,
     sb3_url: project.sb3_url || "",
@@ -249,4 +251,13 @@ export async function toggleLike(id: string): Promise<void> {
     p_visitor_id: visitorId,
   });
   if (error) throw error;
+}
+
+export async function recordProjectView(id: string): Promise<number> {
+  const { data, error } = await supabase.rpc("record_project_view", {
+    p_project_id: id,
+    p_visitor_id: getVisitorId(),
+  });
+  if (error) throw error;
+  return data;
 }
