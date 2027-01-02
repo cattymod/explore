@@ -209,9 +209,47 @@ export type Database = {
         }
         Relationships: []
       }
+      notifications: {
+        Row: {
+          actor_id: string | null
+          body: string
+          created_at: string
+          href: string
+          id: string
+          kind: string
+          read_at: string | null
+          recipient_id: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_id?: string | null
+          body?: string
+          created_at?: string
+          href?: string
+          id?: string
+          kind: string
+          read_at?: string | null
+          recipient_id: string
+          title: string
+        }
+        Update: {
+          actor_id?: string | null
+          body?: string
+          created_at?: string
+          href?: string
+          id?: string
+          kind?: string
+          read_at?: string | null
+          recipient_id?: string
+          title?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
+          banner_url: string
           bio: string | null
           color_enabled: boolean
           created_at: string
@@ -225,6 +263,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          banner_url?: string
           bio?: string | null
           color_enabled?: boolean
           created_at?: string
@@ -237,6 +276,7 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          banner_url?: string
           bio?: string | null
           color_enabled?: boolean
           created_at?: string
@@ -426,6 +466,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      mark_all_notifications_read: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       record_project_view: {
         Args: { p_project_id: string; p_visitor_id: string }

@@ -21,6 +21,7 @@ import Chat from "./pages/Chat";
 import AppearanceProvider from "./components/AppearanceProvider";
 import ProfileSettings from "./pages/ProfileSettings";
 import ParentUrlNotifier from "./components/ParentUrlNotifier";
+import Notifications from "./pages/Notifications";
 
 const queryClient = new QueryClient();
 
@@ -51,6 +52,7 @@ const App = () => {
               <Route path="/users/:username" element={<Profile />} />
               <Route path="/community/:section" element={<Community />} />
               <Route path="/chat" element={<Chat />} />
+              <Route path="/notifications" element={<Notifications />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
             <UsernamePrompt />

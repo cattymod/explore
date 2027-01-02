@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "react-router-dom";
-import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown, MessageCircle, Users, Settings } from "lucide-react";
+import { Upload, ScrollText, FolderHeart, LogIn, LogOut, User as UserIcon, ChevronDown, MessageCircle, Users, Settings, Bell } from "lucide-react";
 import cattyIcon from "@/assets/cattymod.svg.asset.json";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { DEFAULT_AVATAR, getMyProfile, type Profile } from "@/lib/profiles";
+import { getUnreadNotificationCount } from "@/lib/notifications";
 import {
   Popover,
   PopoverContent,
@@ -16,6 +18,13 @@ const Header = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
+  const unread = useQuery({
+    queryKey: ["notifications-unread", user?.id],
+    queryFn: getUnreadNotificationCount,
+    enabled: !!user,
+    refetchInterval: 30000,
+  });
+  const unreadCount = unread.data ?? 0;
 
   useEffect(() => {
     if (!user) {
@@ -69,6 +78,19 @@ const Header = () => {
           >
             <MessageCircle size={16} />
             <span className="hidden sm:inline">Chat</span>
+          </Link>
+          <Link
+            to="/notifications"
+            aria-label="Notifications"
+            title="Notifications"
+            className="relative flex items-center text-muted-foreground hover:text-primary transition-colors"
+          >
+            <Bell size={17} />
+            {user && unreadCount > 0 && (
+              <span aria-hidden="true" className="absolute -right-2 -top-2 min-w-4 rounded-full bg-primary px-1 text-center text-[10px] font-bold leading-4 text-primary-foreground">
+                {unreadCount > 99 ? "99+" : unreadCount}
+              </span>
+            )}
           </Link>
           <Link
             to="/collections"

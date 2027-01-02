@@ -56,6 +56,7 @@ Deno.serve(async req => {
     }
     for (const id of collections) await removeFolder("project-thumbnails", `collections/${id}`);
     await removeFolder("project-thumbnails", `avatars/${user.id}`);
+    await removeFolder("project-thumbnails", `banners/${user.id}`);
     // Account lifecycle trigger removes all Community rows in the same deletion transaction.
     const { error } = await admin.auth.admin.deleteUser(user.id);
     if (error) throw error;

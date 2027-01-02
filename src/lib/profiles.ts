@@ -6,6 +6,7 @@ export interface Profile {
   username: string | null;
   display_name: string | null;
   avatar_url: string | null;
+  banner_url?: string | null;
   bio: string | null;
   created_at: string;
   theme?: "light" | "dark";
@@ -14,6 +15,7 @@ export interface Profile {
 }
 
 export const DEFAULT_AVATAR = "/default-thumbnail.png";
+export const DEFAULT_BANNER = "/default-thumbnail.png";
 export const USERNAME_REGEX = /^[A-Za-z0-9_-]{3,20}$/;
 
 export function validateUsername(name: string): string | null {
@@ -105,6 +107,7 @@ export async function updateMyProfile(patch: {
   display_name?: string;
   bio?: string;
   avatar_url?: string;
+  banner_url?: string;
 }): Promise<void> {
   if (patch.platform_color !== undefined && !/^#[0-9a-fA-F]{6}$/.test(patch.platform_color)) throw new Error("Choose a valid color.");
   const { data: u } = await supabase.auth.getUser();
@@ -122,6 +125,20 @@ export async function uploadAvatar(file: File): Promise<string> {
   if (!u.user) throw new Error("Not signed in");
   const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
   const path = `avatars/${u.user.id}/${crypto.randomUUID()}.${extension}`;
+  const { error } = await supabase.storage
+    .from("project-thumbnails")
+    .upload(path, file);
+  if (error) throw error;
+  const { data } = supabase.storage.from("project-thumbnails").getPublicUrl(path);
+  return data.publicUrl;
+}
+
+export async function uploadProfileBanner(file: File): Promise<string> {
+  if (!file.type.startsWith("image/")) throw new Error("Choose an image file.");
+  const { data: u } = await supabase.auth.getUser();
+  if (!u.user) throw new Error("Not signed in");
+  const extension = file.name.split(".").pop()?.toLowerCase().replace(/[^a-z0-9]/g, "") || "png";
+  const path = `banners/${u.user.id}/${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage
     .from("project-thumbnails")
     .upload(path, file);

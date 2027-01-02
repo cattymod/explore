@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Globe, Lock, UserPlus, UserCheck, Pencil, Loader2 } from "lucide-react";
+import { Globe, Lock, UserPlus, UserCheck, Pencil, Loader2, ImagePlus } from "lucide-react";
 import Header from "@/components/Header";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import {
   DEFAULT_AVATAR,
+  DEFAULT_BANNER,
   Profile as ProfileType,
   followUser,
   getFollowCounts,
@@ -14,6 +15,7 @@ import {
   unfollowUser,
   updateMyProfile,
   uploadAvatar,
+  uploadProfileBanner,
 } from "@/lib/profiles";
 import type { Project } from "@/lib/projects";
 import type { Collection } from "@/lib/collections";
@@ -43,6 +45,7 @@ const ProfilePage = () => {
   const [editing, setEditing] = useState(false);
   const [bio, setBio] = useState("");
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [bannerUploading, setBannerUploading] = useState(false);
 
   const isMe = !!user && !!profile && user.id === profile.user_id;
 
@@ -160,6 +163,24 @@ const ProfilePage = () => {
     }
   };
 
+  const onBanner = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const f = e.target.files?.[0];
+    e.target.value = "";
+    if (!f || !profile) return;
+
+    setBannerUploading(true);
+    try {
+      const url = await uploadProfileBanner(f);
+      await updateMyProfile({ banner_url: url });
+      setProfile({ ...profile, banner_url: url });
+      toast.success("Profile banner updated");
+    } catch (err: any) {
+      toast.error(err.message ?? "Upload failed");
+    } finally {
+      setBannerUploading(false);
+    }
+  };
+
   const saveProfile = async () => {
     if (!profile) return;
     try {
@@ -201,6 +222,21 @@ const ProfilePage = () => {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="container max-w-5xl mx-auto px-4 py-6">
+
+        <div className="relative mb-4 h-40 w-full overflow-hidden rounded-xl border border-border bg-secondary sm:h-52">
+          <img
+            src={profile.banner_url || DEFAULT_BANNER}
+            alt={`${profile.username ?? "User"} profile banner`}
+            className="h-full w-full object-cover"
+          />
+          {isMe && (
+            <label className="absolute right-3 top-3 flex cursor-pointer items-center gap-2 rounded-lg border border-border bg-card/90 px-3 py-2 text-xs font-semibold text-foreground shadow-sm hover:bg-card">
+              {bannerUploading ? <Loader2 size={14} className="animate-spin" /> : <ImagePlus size={14} />}
+              <span>{bannerUploading ? "Uploading…" : "Change banner"}</span>
+              <input type="file" accept="image/*" aria-label="Change profile banner" disabled={bannerUploading} className="hidden" onChange={onBanner} />
+            </label>
+          )}
+        </div>
 
         {/* Profile header */}
         <div className="flex flex-col sm:flex-row gap-5 items-start bg-card border border-border rounded-xl p-5">
